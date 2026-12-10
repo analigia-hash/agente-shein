@@ -25,7 +25,9 @@ O cliente da API recusa qualquer endpoint fora de `searchProduct`, `order-list` 
 - **Custo**: a peça do estoque vem do que o `vendas-traduzir` já resolveu para aquele skuCode; SKU que nunca
   vendeu usa a cor de outro tamanho da mesma cor + o tamanho do catálogo, pelo mesmo tradutor. A estampa é o que
   vem depois do hífen no `supplierCode`, casada com `dtf_alias` (mesma regra do app de estoque DTF).
-- **Envio**: o motor grava todos os horários do `order-detail`; quais campos são prazo e envio fica em
+- **Envio**: o que a SHEIN cobra é a coleta pela transportadora. Envio = `pickUpTime`; prazo =
+  `requestHandoverTime` (23:59 do dia seguinte à chegada). Pedido sem coleta é buscado de novo a cada rodada.
+  O motor grava todos os horários do `order-detail`; quais campos são prazo e envio fica em
   `configuracao` (`shein_motor.campos_envio`, `shein_motor.campos_prazo`). Para corrigir: mudar o valor e rodar
   `select shein_envio_derivar();`.
 

@@ -150,12 +150,12 @@ alter table public.shein_motor_execucao enable row level security;
 -- para poder corrigir sem publicar código: depois é só rodar shein_envio_derivar().
 insert into public.configuracao (chave, valor, obs, atualizado_em) values
   ('shein_motor.campos_envio',
-   'deliveryTime,pkg.deliveryTime,sellerDeliveryTime,shipTime,actualDeliveryTime,sendTime',
-   'Agente SHEIN: campos do order-detail (em ordem de preferência) com a hora em que o pedido foi enviado. pkg. = dentro de packageWaybillList.',
+   'pickUpTime,pkg.pickUpTime',
+   'Agente SHEIN: campo do order-detail com a hora em que a transportadora coletou o pedido (é o que a SHEIN cobra).',
    now()),
   ('shein_motor.campos_prazo',
-   'requestDeliveryTime,latestDeliveryTime,deliveryDeadline,lastDeliveryTime,latestShipTime,pkg.requestDeliveryTime',
-   'Agente SHEIN: campos do order-detail (em ordem de preferência) com o prazo de envio.',
+   'requestHandoverTime,pkg.requestHandoverTime',
+   'Agente SHEIN: prazo para entregar à transportadora (23:59 do dia seguinte à chegada).',
    now()),
   ('shein_motor.dias_parado', '60', 'Agente SHEIN: dias sem venda para marcar parado.', now()),
   ('shein_motor.meses_moletom_fora', '10,11,12,1,2,3', 'Agente SHEIN: meses em que moletom (Mol.) fica fora da regra.', now())
