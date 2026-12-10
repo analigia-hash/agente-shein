@@ -25,8 +25,8 @@ select cron.schedule('shein-motor-envios-manha', '30 11 * * *', $$
   );
 $$);
 
--- 16:00 de Brasília: horários de envio dos últimos 10 dias
-select cron.schedule('shein-motor-envios-tarde', '0 19 * * *', $$
+-- 18:30 de Brasília: horários de envio dos últimos 10 dias (depois da coleta do ponto)
+select cron.schedule('shein-motor-envios-tarde', '30 21 * * *', $$
   select net.http_post(
     url := 'https://nhhagrnemdhoollkhbma.supabase.co/functions/v1/shein-motor',
     headers := jsonb_build_object('Content-Type', 'application/json', 'Authorization', 'Bearer <ANON_KEY>'),

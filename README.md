@@ -40,7 +40,7 @@ Edge function `shein-motor` (chama a SHEIN direto, pelo proxy de IP fixo, no pad
 | Corpo | O que faz |
 |---|---|
 | `{"acao":"diario"}` | catálogo → custos → parados (cron `shein-motor-diario`, 08:30 de Brasília) |
-| `{"acao":"envios","dias":10}` | pedidos dos últimos N dias, máx. 30 (crons `shein-motor-envios-manha` 08:30 e `shein-motor-envios-tarde` 16:00 de Brasília) |
+| `{"acao":"envios","dias":10}` | pedidos dos últimos N dias, máx. 30 (crons `shein-motor-envios-manha` 08:30 e `shein-motor-envios-tarde` 18:30 de Brasília) |
 | `{"acao":"catalogo"\|"custos"\|"parados","dia":"AAAA-MM-DD"}` | um passo só |
 | `{"acao":"amostra"}` | 1 produto e 1 pedido crus, para conferir nomes de campo (só com a chave de serviço) |
 | `"esperar": true` | responde no fim, em vez de seguir em segundo plano |
