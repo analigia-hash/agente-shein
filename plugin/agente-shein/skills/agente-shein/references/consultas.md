@@ -34,7 +34,11 @@ Campos:
 | `parados` | contagem por `nivel:situacao` (spu = produto, skc = cor) |
 | `parados_travados_em_campanha` | produtos parados presos em campanha |
 | `alertas_custo` | contagem por problema (`dtf zerado`, `tecido zerado`, `estampa sem DTF`, `sem vinculo com peca`) |
-| `propostas` | lista do dia: `numero`, `produto`, `cores`, `skus`, `dias_no_ar`, `ultima_venda`, `estoque` |
+| `propostas` | tirar de venda: `numero`, `produto`, `cores`, `skus`, `dias_no_ar`, `ultima_venda`, `estoque` |
+| `recadastros` | recadastrar com capa nova: `numero`, `id`, `produto`, `cores`, `saiu_de_venda`, `preco` (`ok`, `preco_venda`, `preco_cadastro`, `minimo`, `custo_estimado`, `motivo`, `problemas`) |
+| `por_venda` | anúncio novo pronto: `numero`, `id`, `spu_novo`, `produto`, `preco_venda`, `preco_cadastro` |
+| `recadastros_em_andamento` | `id`, `produto`, `status`, `tem_capa`, `rascunho_ok` |
+| `kits` | sugestões: `parado`, `campeao`, `modelo`, `pecas_campeao_30d` |
 | `executadas_recentes` | o que foi feito ou deu erro nas últimas 36 h |
 
 Para um dia específico: `select public.shein_resumo_dia('2026-12-11');`
@@ -120,3 +124,79 @@ select supplier_code, cor, dias_no_ar, ultima_venda, estoque
    and nivel = 'skc' and situacao = 'parado'
  order by ultima_venda nulls first, supplier_code;
 ```
+
+## 11. Recadastros em preparo
+
+```sql
+select id, numero, supplier_code, spu_name, status, motivo->'cores' cores, motivo->'preco' preco,
+       entrada, rascunho->>'ok' rascunho_ok, rascunho->>'erro' rascunho_erro
+  from public.shein_acao
+ where tipo = 'recadastrar' and status in ('preparando', 'rascunho', 'aprovada', 'executando')
+ order by id;
+```
+
+## 12. Fotos do anúncio antigo
+
+```sql
+select public.shein_fotos_anuncio('z2608040248464259');
+```
+
+Devolve o id do pedido. Uns 5 segundos depois (troque o id):
+
+```sql
+select x->>'imageType' tipo, x->>'imageUrl' url
+  from net._http_response r,
+       jsonb_path_query(r.content::jsonb, '$.**.skcImageInfoList[*]') x
+ where r.id = 32742
+ order by (x->>'imageType') = 'MAIN' desc;
+```
+
+`MAIN` = capa de cada cor.
+
+## 13. Gravar capa e título
+
+```sql
+select id, status, entrada
+  from public.shein_preparar_recadastro(15, 'https://…/capa.png',
+       'Camiseta Feminina Coração Algodão Manga Curta Casual');
+```
+
+Preço escolhido pela Ana (promoção), opcional: 4º parâmetro, ex. `29.90`.
+A capa tem que ser https e o título ter pelo menos 20 caracteres.
+
+## 14. Montar o rascunho (só leitura na SHEIN)
+
+```sql
+select public.shein_montar_rascunhos(array[15]::bigint[]);
+```
+
+## 15. Ver o rascunho
+
+```sql
+select id, supplier_code, status,
+       rascunho->'ok' ok, rascunho->'erro' erro, rascunho->'resumo' resumo,
+       rascunho->'preco' preco, rascunho->'cota' cota, rascunho->'avisos' avisos
+  from public.shein_acao where id = 15;
+```
+
+## 16. Aprovar o rascunho ("pode cadastrar")
+
+```sql
+select id, status from public.shein_aprovar_rascunho(15, 'Ana');
+```
+
+Depois, consulta 5. Resultado:
+
+```sql
+select id, status, erro, resposta->>'spu_novo' spu_novo,
+       resposta->'pre_valid_result' recusas
+  from public.shein_acao where id = 15;
+```
+
+## 17. Pôr à venda agora (sem esperar a lista de amanhã)
+
+```sql
+select id, numero, supplier_code, status from public.shein_pedir_por_venda(15, 'Ana');
+```
+
+O id é o do recadastro executado. Entra como `aprovada`; depois consultas 5 e 6.

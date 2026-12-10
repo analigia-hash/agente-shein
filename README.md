@@ -70,6 +70,27 @@ chave pública não aprova nada; quem aprova é o plugin, pela conexão do Supab
 "Tirar de venda" usa `partialEdit` + `mall_state`, o caminho já testado pela skill `cadastrar-shein`,
 e não o `modify-skc-shelf` (vitrine), que nunca foi chamado pela loja e cujo corpo não está documentado.
 
+## Fase 3 — recadastro com capa nova e kits
+
+Produto que saiu de venda vira, no dia seguinte, proposta de **recadastro**:
+anúncio novo, fora de venda, com capa nova (Higgsfield, a partir da capa
+atual), título novo e as outras fotos do antigo. Duas aprovações da Ana: a
+ideia e depois o rascunho. Depois de criado, vira proposta de **pôr à venda**;
+a promoção no preço de lançamento é ativada por ela na Central.
+
+- Preço (`shein_preco_lancamento`): mínimo = (custo + R$ 8) / (1 − 20% de
+  taxas); venda = o maior entre o mínimo e R$ 29,90 (faixa 30–40), terminado
+  em ,90; cadastro = venda × 1,20. Tecido/DTF zerado: sem preço.
+- `shein-acao` ganhou `{"acao":"rascunho"}` (só leitura: spu-info, códigos
+  repetidos, cota) e a execução de `recadastrar` (transform-pic +
+  publishOrEdit) e `por_venda` (partialEdit mall_state 1).
+- `supplier_sku` novo com sufixo `-R1`…`-R9`; `supplier_code` mantido para o
+  custo continuar ligado. Busto < 80 cm é dobrado (largura → circunferência).
+- Kits (`shein_sugerir_kits`): parado + campeão de vendas do mesmo modelo,
+  só sugestão na mensagem.
+- Configuração: `shein_agente.taxa_shein`, `margem_minima`,
+  `faixa_lancamento`, `fator_cadastro`, `recadastro_por_dia`, `kits_por_dia`.
+
 ## Arquivos
 
 ```

@@ -7,7 +7,7 @@
 //
 // Este arquivo é IGUAL em shein-motor/ e shein-acao/ (o teste confere). Cada
 // função passa a sua lista de endpoints permitidos: o motor só lê; a shein-acao
-// é a única que pode escrever, e só no partialEdit.
+// é a única que pode escrever (partialEdit e publishOrEdit).
 
 export const HOST = "https://openapi.sheincorp.com";
 
