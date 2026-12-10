@@ -1,0 +1,7 @@
+{
+  "name": "agente-shein",
+  "version": "0.1.0",
+  "description": "Agente da SHEIN Bilhan: todo dia às 9h monta uma mensagem curta com as vendas de ontem, a taxa de entrega no prazo, os pedidos para coletar hoje, as devoluções e os produtos parados há mais de 60 dias. A Ana aprova pelos números e o agente tira de venda só o que ela aprovou. Os números vêm do motor no Supabase (shein-motor); a única escrita na loja é feita pela shein-acao, e só em ação aprovada.",
+  "author": { "name": "Bilhan" },
+  "keywords": ["shein", "agente", "parados", "60 dias", "vitrine", "entrega no prazo", "devolucoes", "aprovacao", "diario"]
+}

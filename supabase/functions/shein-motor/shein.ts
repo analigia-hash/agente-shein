@@ -5,14 +5,17 @@
 // do shein-proxy (HMAC-SHA256 com openKeyId + secretKey de shein_credentials) e a
 // saída é pelo proxy de IP fixo (proxy_config), que é o IP liberado na SHEIN.
 //
-// SÓ LEITURA. Nenhum endpoint de escrita (modify-skc-shelf etc.) é chamado aqui.
+// Este arquivo é IGUAL em shein-motor/ e shein-acao/ (o teste confere). Cada
+// função passa a sua lista de endpoints permitidos: o motor só lê; a shein-acao
+// é a única que pode escrever, e só no partialEdit.
 
 export const HOST = "https://openapi.sheincorp.com";
 
-// Endpoints que este motor pode chamar. Qualquer outro é recusado, para nunca
-// escrever na loja por engano na fase 1.
-const PERMITIDOS = new Set([
+// Endpoints só de leitura. Qualquer outro é recusado, para nunca escrever na
+// loja por engano.
+export const SO_LEITURA: ReadonlySet<string> = new Set([
   "/open-api/goods/searchProduct",
+  "/open-api/goods/spu-info",
   "/open-api/order/order-list",
   "/open-api/order/order-detail",
 ]);
@@ -43,7 +46,7 @@ export type Shein = {
   fechar: () => void;
 };
 
-export async function abrirShein(db: any): Promise<Shein> {
+export async function abrirShein(db: any, permitidos: ReadonlySet<string> = SO_LEITURA): Promise<Shein> {
   const { data: cred, error } = await db.from("shein_credentials")
     .select("open_key_id, secret_key").order("id", { ascending: false }).limit(1).maybeSingle();
   if (error || !cred?.open_key_id) throw new Error(`shein_credentials: ${error?.message ?? "vazia"}`);
@@ -55,7 +58,7 @@ export async function abrirShein(db: any): Promise<Shein> {
 
   return {
     async call(path: string, body: unknown) {
-      if (!PERMITIDOS.has(path)) throw new Error(`endpoint não permitido na fase 1: ${path}`);
+      if (!permitidos.has(path)) throw new Error(`endpoint não permitido aqui: ${path}`);
       for (let tent = 0; tent < 5; tent++) {
         const ts = Date.now().toString();
         const sig = await assinar(cred.open_key_id, cred.secret_key, path, ts);

@@ -69,3 +69,31 @@ test("cor e tamanho em português do supplierSku", async () => {
   assert.deepEqual(lerSupplierSku("Cam - Sardine - Verde - G3"), { cor: "Verde", tamanho: "G3" });
   assert.equal(lerSupplierSku(""), null);
 });
+
+test("partialEdit agrupa SKUs por SKC e só manda sku_code + mall_state", async () => {
+  const { montarEdicao } = await import("../supabase/functions/shein-acao/regras.ts");
+  const c = montarEdicao("z1", [
+    { skc_name: "sz1", sku_code: "A" }, { skc_name: "sz1", sku_code: "B" },
+    { skc_name: "sz2", sku_code: "C" }, { skc_name: "sz1", sku_code: "A" },
+  ], 2);
+  assert.deepEqual(c, {
+    spu_name: "z1",
+    skc_list: [
+      { skc_name: "sz1", sku_list: [{ sku_code: "A", mall_state: 2 }, { sku_code: "B", mall_state: 2 }] },
+      { skc_name: "sz2", sku_list: [{ sku_code: "C", mall_state: 2 }] },
+    ],
+  });
+});
+
+test("estado de venda achado em qualquer nível do spu-info", async () => {
+  const { estadosDeVenda } = await import("../supabase/functions/shein-acao/regras.ts");
+  const info = { skcInfoList: [{ skcName: "sz1", skuInfoList: [{ skuCode: "A", mallState: 2 }, { skuCode: "X", mallState: 1 }] }] };
+  assert.deepEqual(estadosDeVenda(info, ["A", "B"]), { A: 2, B: null });
+});
+
+test("cliente da SHEIN é o mesmo arquivo no motor e na shein-acao", async () => {
+  const { readFileSync } = await import("node:fs");
+  const a = readFileSync(new URL("../supabase/functions/shein-motor/shein.ts", import.meta.url), "utf8");
+  const b = readFileSync(new URL("../supabase/functions/shein-acao/shein.ts", import.meta.url), "utf8");
+  assert.equal(a, b);
+});

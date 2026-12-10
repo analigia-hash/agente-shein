@@ -1,8 +1,11 @@
-# Agente SHEIN Bilhan — motor (fase 1)
+# Agente SHEIN Bilhan
 
-Motor que roda sozinho no Supabase (projeto `nhhagrnemdhoollkhbma`) e deixa pronto, em tabelas,
-o que o agente da fase 2 vai usar. **Nada aqui altera a loja**: só lê a API da SHEIN e grava no banco.
-O cliente da API recusa qualquer endpoint fora de `searchProduct`, `order-list` e `order-detail`.
+- **Fase 1 — motor** (`supabase/functions/shein-motor`): roda sozinho no Supabase (projeto
+  `nhhagrnemdhoollkhbma`) e deixa pronto, em tabelas, o que o agente usa. **Só lê** a API da SHEIN
+  (`searchProduct`, `spu-info`, `order-list`, `order-detail`) e grava no banco.
+- **Fase 2 — mensagem e aprovação** (`plugin/agente-shein` + `supabase/functions/shein-acao`): o plugin
+  do Cowork monta a mensagem das 9h; a Ana aprova pelos números; a `shein-acao` tira de venda só o que
+  foi aprovado. Veja "Fase 2" abaixo.
 
 ## O que fica pronto
 
@@ -45,6 +48,28 @@ Edge function `shein-motor` (chama a SHEIN direto, pelo proxy de IP fixo, no pad
 | `{"acao":"amostra"}` | 1 produto e 1 pedido crus, para conferir nomes de campo (só com a chave de serviço) |
 | `"esperar": true` | responde no fim, em vez de seguir em segundo plano |
 
+## Fase 2 — mensagem diária e aprovação
+
+Decisões da Ana (10/12/2026): mensagem **no Cowork**, às **9h**; **só a Ana** aprova; a regra dos
+60 dias tira **o produto inteiro** (SPU sem venda em nenhuma cor).
+
+| Peça | O que faz |
+|---|---|
+| `shein_acao` | Cada ação proposta, o ok da Ana e a resposta da SHEIN. Status: `proposta` → `aprovada`/`recusada`/`expirada` → `executando` → `executada`/`erro` |
+| `shein_propor_acoes(dia)` | Chamada no fim do `diario`. Propõe tirar de venda os SPUs `parado`, fora de campanha, que ainda não saíram (máx. `shein_agente.max_por_dia` = 15). Proposta sem resposta expira no dia seguinte e volta se o produto continuar parado. Não renumera o dia |
+| `shein_resumo_dia(dia)` | JSON com tudo da mensagem: vendas de ontem, entregas (7 dias, coletar hoje, já atrasados), devoluções, parados, custo zerado, propostas |
+| `shein_aprovar(dia, números, sim/não)` | Grava o ok (ou a recusa) da Ana |
+| `shein_executar_aprovadas()` | Dispara a `shein-acao` |
+| `shein_pedir_volta(spu)` | Desfaz uma retirada (volta à venda) |
+| edge function `shein-acao` | **Única que escreve na SHEIN.** Só age em linha `aprovada`. Confere de novo se o produto continua parado e fora de campanha, manda `partialEdit` com `mall_state` 2 (tirar) ou 1 (voltar) em todos os SKUs, e confere no `spu-info` |
+
+Segurança: `shein_acao` tem RLS sem policy e as funções são revogadas de `anon`/`authenticated`, então a
+chave pública não aprova nada; quem aprova é o plugin, pela conexão do Supabase. O cliente da API
+(`shein.ts`, igual nas duas funções) recusa qualquer endpoint fora da lista que cada função passa.
+
+"Tirar de venda" usa `partialEdit` + `mall_state`, o caminho já testado pela skill `cadastrar-shein`,
+e não o `modify-skc-shelf` (vitrine), que nunca foi chamado pela loja e cujo corpo não está documentado.
+
 ## Arquivos
 
 ```
@@ -57,6 +82,11 @@ supabase/functions/shein-motor/
   envios.ts            order-list + order-detail -> shein_pedido_envio
   vendas/peca.ts       cópia da parte SHEIN do tradutor do vendas-traduzir
   vendas/dtf.ts        cópia da ligação estampa -> DTF do app de estoque DTF
+supabase/functions/shein-acao/
+  index.ts             executa as ações aprovadas (partialEdit) e confere (spu-info)
+  regras.ts            corpo do partialEdit e leitura do mall_state
+  shein.ts             o mesmo cliente do motor (o teste confere que é igual)
+plugin/agente-shein/   plugin do Cowork (skill agente-shein)
 testes/                regras puras: node --experimental-strip-types --test testes/regras.test.ts
 ```
 
@@ -64,5 +94,8 @@ testes/                regras puras: node --experimental-strip-types --test test
 
 ```bash
 supabase functions deploy shein-motor --project-ref nhhagrnemdhoollkhbma
+supabase functions deploy shein-acao --project-ref nhhagrnemdhoollkhbma
 supabase db push --project-ref nhhagrnemdhoollkhbma
 ```
+
+Plugin: zipar a pasta `plugin/agente-shein` (com `.claude-plugin/` na raiz do zip) e enviar no Cowork.

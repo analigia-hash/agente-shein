@@ -5,6 +5,7 @@
 //   2. custo por SKU + alertas        -> shein_custo_sku, shein_alerta_custo
 //   3. regra dos 60 dias sem venda    -> shein_parados (por SKC e por SPU)
 //   4. horário de envio dos pedidos   -> shein_pedido_envio (+ view shein_envio_taxa_dia)
+//   5. propostas do dia (fase 2)      -> shein_acao (status 'proposta', esperando a Ana)
 //
 // NADA AQUI ALTERA A LOJA. Só lê a API da SHEIN e grava no Supabase.
 //
@@ -80,7 +81,12 @@ async function executar(db: any, acao: string, p: any) {
       // custos e parados dependem só do banco: um falhar não derruba o outro
       try { resumo.custos = await calcularCustos(db, dia); } catch (e) { resumo.custos = { erro: String(e) }; }
       try { resumo.parados = await passoParados(db, dia); } catch (e) { resumo.parados = { erro: String(e) }; }
-      const erros = ["custos", "parados"].filter((k) => (resumo[k] as any)?.erro);
+      // fase 2: deixa as propostas do dia prontas para a mensagem das 9h (só grava no banco)
+      if (!(resumo.parados as any)?.erro) {
+        const { data, error } = await db.rpc("shein_propor_acoes", { p_dia: dia });
+        resumo.propostas = error ? { erro: error.message } : data;
+      }
+      const erros = ["custos", "parados", "propostas"].filter((k) => (resumo[k] as any)?.erro);
       if (erros.length) throw Object.assign(new Error(`falhou: ${erros.join(", ")}`), { resumo });
       return resumo;
     }
