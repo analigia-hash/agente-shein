@@ -40,6 +40,24 @@ export function textoAtributo(v: unknown): string | null {
   return null;
 }
 
+/** Atributo de venda dentro de qualquer lista de objetos do SKU (o nome do campo varia). */
+function atributoEmLista(sku: any): string | null {
+  for (const v of Object.values(sku ?? {})) {
+    if (Array.isArray(v) && v.some((x) => x && typeof x === "object" && ("attributeValueName" in x || "attrValueName" in x))) {
+      const t = textoAtributo(v);
+      if (t) return t;
+    }
+  }
+  return null;
+}
+
+/** "Cam - Sardine - Verde - G3" -> { cor: "Verde", tamanho: "G3" }. Vazio = null. */
+export function lerSupplierSku(s: unknown): { cor: string; tamanho: string } | null {
+  const partes = String(s ?? "").split(/\s+-\s+/).map((x) => x.trim()).filter(Boolean);
+  if (partes.length < 3) return null;
+  return { cor: partes[partes.length - 2], tamanho: partes[partes.length - 1] };
+}
+
 /** Lista de itens da página, qualquer que seja o embrulho. */
 function itensDaPagina(info: any): any[] {
   if (Array.isArray(info)) return info;
@@ -117,7 +135,8 @@ export async function lerCatalogo(api: Shein, dia: string) {
             supplier_code: supplierCode,
             supplier_sku: sku.supplierSku ?? null,
             cor: textoAtributo(skc.skcSalesAttribute ?? skc.saleAttribute ?? skc.salesAttribute),
-            tamanho: textoAtributo(sku.skuSalesAttribute ?? sku.saleAttributeList ?? sku.saleAttribute ?? sku.salesAttribute),
+            tamanho: textoAtributo(sku.skuSalesAttribute ?? sku.saleAttributeList ?? sku.saleAttribute ?? sku.salesAttribute)
+              ?? atributoEmLista(sku) ?? lerSupplierSku(sku.supplierSku)?.tamanho ?? null,
             skc_shelf_status: numero(skc.skcShelfStatus ?? skc.shelfStatus),
             trava_vitrine: tv.vitrine,
             trava_preco: tv.preco,
@@ -131,6 +150,7 @@ export async function lerCatalogo(api: Shein, dia: string) {
             atributos: {
               skc: skc.skcSalesAttribute ?? skc.saleAttribute ?? null,
               sku: sku.skuSalesAttribute ?? sku.saleAttributeList ?? sku.saleAttribute ?? null,
+              sku_campos: Object.keys(sku ?? {}),
             },
             capturado_em: new Date().toISOString(),
           });

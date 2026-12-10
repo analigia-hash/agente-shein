@@ -14,6 +14,7 @@
 //   3. sem vínculo: vira alerta "sem vinculo com peca".
 
 import { lerShein, montarIndice, resolverPeca, separarTamanho } from "./vendas/peca.ts";
+import { lerSupplierSku } from "./catalogo.ts";
 import { candidatosDeEstampa, casarEstampa, ehSemEstampa, montarIndiceDtf, textoDaEstampaShein } from "./vendas/dtf.ts";
 
 // deno-lint-ignore no-explicit-any
@@ -37,7 +38,7 @@ const zeradoOuNulo = (v: unknown) => v === null || v === undefined || Number(v) 
 
 export async function calcularCustos(db: Db, dia: string) {
   const catalogo = await lerTudo(db, "shein_catalogo_dia",
-    "sku_code, spu_name, skc_name, supplier_code, cor, tamanho, skc_shelf_status",
+    "sku_code, spu_name, skc_name, supplier_code, supplier_sku, cor, tamanho, skc_shelf_status",
     (q) => q.eq("dia", dia));
   if (catalogo.length === 0) throw new Error(`sem foto do catálogo em ${dia}`);
 
@@ -85,9 +86,13 @@ export async function calcularCustos(db: Db, dia: string) {
       ids = v.ids;
       tipoVinculo = "venda";
     } else {
-      const corPt = c.skc_name ? corPtDoSkc.get(c.skc_name) : undefined;
-      if (corPt && c.tamanho) {
-        const leitura = lerShein(nome, `${corPt}-${c.tamanho}`);
+      // cor e tamanho em português: do supplierSku ("Cam - X - Verde - G3") ou, sem ele,
+      // a cor de um tamanho irmão que já vendeu + o tamanho do catálogo
+      const doSku = lerSupplierSku(c.supplier_sku);
+      const corPt = doSku?.cor ?? (c.skc_name ? corPtDoSkc.get(c.skc_name) : undefined);
+      const tam = doSku?.tamanho ?? c.tamanho;
+      if (corPt && tam) {
+        const leitura = lerShein(nome, `${corPt}-${tam}`);
         if (leitura.tipo === "ok") {
           const r = leitura.pecas.map((p) => resolverPeca(p, idx));
           if (r.every((x) => x.tipo === "achei")) {

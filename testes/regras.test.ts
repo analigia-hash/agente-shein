@@ -63,3 +63,9 @@ test("peça do estoque a partir do nome e variação SHEIN", () => {
   const kit = lerShein("Cam- Urso", "preto e marrom-GG");
   assert.equal(kit.tipo === "ok" && kit.pecas.length, 2);
 });
+
+test("cor e tamanho em português do supplierSku", async () => {
+  const { lerSupplierSku } = await import("../supabase/functions/shein-motor/catalogo.ts");
+  assert.deepEqual(lerSupplierSku("Cam - Sardine - Verde - G3"), { cor: "Verde", tamanho: "G3" });
+  assert.equal(lerSupplierSku(""), null);
+});

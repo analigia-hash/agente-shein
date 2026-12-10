@@ -296,7 +296,8 @@ begin
        when e.enviado_em is not null                          then 'atrasado'
        when now() > e.prazo_envio_em                          then 'pendente atrasado'
        else 'pendente'
-     end;
+     end
+   where e.n_pedido is not null;  -- o projeto exige WHERE em todo UPDATE
   get diagnostics n = row_count;
   return n;
 end $$;
