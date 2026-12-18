@@ -30,12 +30,36 @@ Produto com custo zerado (tecido ou DTF) vem sem preço até o custo ser
 corrigido. A mensagem também sugere até 3 **kits** (produto parado + campeão
 do mesmo modelo) — só ideia; nada é feito na loja.
 
+## Semanal (segunda 9h30)
+
+Um relatório por loja, primeiro **Bilhan**, depois **Bubli** (mensagem no
+Cowork + PDF):
+
+- **Promoções**: cada ferramenta e campanha aberta no Seller Central, com
+  quantos produtos aguentam o desconto sem passar do mínimo (custo + taxas +
+  R$ 8), os melhores para inscrever e os campeões que **não** podem entrar.
+- **Tendências** da nossa categoria (camiseta, cropped, moletom, plus),
+  numeradas: você responde "posta 1 e 3".
+- **Campanhas**: ativas e encerradas, com resultado e comparação com a semana
+  anterior.
+- **Grupos de WhatsApp** com "SHEIN" no nome: resumo dos últimos 7 dias (no
+  relatório da Bilhan).
+
+Ele usa o **seu Chrome já logado** (Seller Central das duas lojas e WhatsApp
+Web) e só lê: não inscreve, não muda preço, não posta, não escreve em grupo.
+Se a sessão tiver caído, ele para e pede para você entrar — senha ninguém
+guarda. A margem da Bubli só fica pronta quando o motor passar a fotografar o
+catálogo dela; até lá, a Bubli sai sem o "cabe/não cabe".
+
 ## Como instalar
 
 1. No Cowork, envie o `agente-shein.zip` (se já tinha a versão anterior, substitua) em Plugins → Enviar plugin (My Uploads).
-2. Crie a tarefa agendada: todos os dias às **9h00**, com o texto
-   **"Manda a mensagem do dia do agente SHEIN"**.
+2. Crie as tarefas agendadas:
+   - todos os dias às **9h00**: **"Manda a mensagem do dia do agente SHEIN"**;
+   - toda segunda às **9h30**: **"Roda o semanal do agente SHEIN"**.
 3. Precisa dos conectores do Supabase (projeto `bilhan-SHEIN-api`) e do Higgsfield ligados.
+4. Para o semanal: extensão Claude in Chrome ativa, PC ligado na segunda de
+   manhã, e o Chrome logado no Seller Central (Bilhan e Bubli) e no WhatsApp Web.
 
 ## De onde vêm os números
 

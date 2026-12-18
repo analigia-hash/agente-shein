@@ -91,6 +91,21 @@ a promoção no preço de lançamento é ativada por ela na Central.
 - Configuração: `shein_agente.taxa_shein`, `margem_minima`,
   `faixa_lancamento`, `fator_cadastro`, `recadastro_por_dia`, `kits_por_dia`.
 
+## Semanal — promoções, tendências, campanhas e WhatsApp
+
+Skill `agente-shein-semanal` do plugin, segunda 9h30 no Cowork, Bilhan e depois
+Bubli em relatórios separados. O navegador (Chrome da Ana, só leitura) traz o
+que a API não dá: ferramentas de promoção, tendências, campanhas e os grupos de
+WhatsApp. O banco faz a conta de margem e guarda o que foi lido:
+
+- `shein_margem_produtos(loja)`: por produto, preço atual, custo, mínimo e
+  `desconto_max_pct`; `shein_cabe_no_desconto(pct, loja)`: quem cabe, quem não
+  cabe, os melhores e os que não podem entrar; `shein_margem_resumo(loja)`.
+- `shein_semana_item`: o que foi lido por loja/semana/seção e a decisão da Ana
+  (`shein_semana_gravar`, `shein_semana_ler`, `shein_semana_decidir`).
+- Bubli: margem pendente até o motor fotografar o catálogo dela (a credencial
+  já está em `shein_lojas_credenciais`).
+
 ## Arquivos
 
 ```
