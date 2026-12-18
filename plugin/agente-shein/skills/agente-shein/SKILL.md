@@ -1,6 +1,6 @@
 ---
 name: agente-shein
-description: Agente diário da SHEIN Bilhan. Monta a mensagem das 9h (vendas de ontem, entregas no prazo, pedidos para coletar hoje, devoluções, custo zerado, produtos parados há mais de 60 dias, recadastros com capa nova e sugestões de kit) e registra a aprovação da Ana para tirar de venda, recadastrar com capa nova e pôr o anúncio novo à venda. Use SEMPRE que a tarefa agendada das 9h disparar, ou quando a Ana pedir "mensagem da shein", "como está a shein", "agente shein", "parados da shein", "o que tem pra aprovar na shein", "aprova 1, 3 e 5", "aprova todos", "não tira o 2", "volta o produto X para a venda", "recadastra", "capa nova", "pode cadastrar", "põe à venda", ou responder com números à mensagem do dia. Nada muda na loja sem o ok explícito da Ana.
+description: Agente diário da SHEIN Bilhan: mensagem das 9h (vendas, entregas no prazo, coleta, devoluções, custo zerado, parados há +60 dias, recadastros e kits) e aprovação da Ana para tirar de venda, recadastrar com capa nova e pôr à venda. Use na tarefa das 9h ou quando ela pedir "mensagem da shein", "parados da shein", "aprova 1 e 3", "volta o produto X", "recadastra", "pode cadastrar", "põe à venda". Nada muda na loja sem o ok dela.
 ---
 
 # Agente SHEIN Bilhan

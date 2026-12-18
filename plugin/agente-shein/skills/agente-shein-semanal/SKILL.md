@@ -1,6 +1,6 @@
 ---
 name: agente-shein-semanal
-description: Análise semanal da SHEIN (Bilhan e Bubli, um relatório por loja) às segundas 9h30. Lê no Seller Central, pelo Chrome já logado, as ferramentas de promoção, as tendências da nossa categoria e as campanhas de marketing (ativas e encerradas), lê os grupos de WhatsApp com SHEIN no nome pelo WhatsApp Web, cruza as promoções com a margem do Supabase e entrega uma mensagem no Cowork + PDF. Use SEMPRE que a tarefa agendada de segunda disparar, ou quando a Ana pedir "semanal da shein", "análise da semana shein", "promoções que cabem na margem", "tendências da shein", "campanhas da shein", "resumo dos grupos da shein", ou responder ao relatório semanal ("posta 2 e 5", "usa a flash sale", "não usa o cupom"). Só lê: não inscreve, não muda preço, não posta, não escreve no WhatsApp.
+description: Análise semanal da SHEIN (Bilhan e depois Bubli) às segundas 9h30: promoções que cabem na margem, tendências da nossa categoria, campanhas ativas e encerradas e resumo dos grupos de SHEIN no WhatsApp Web, pelo Chrome logado. Use na tarefa de segunda ou quando a Ana pedir "semanal da shein", "promoções que cabem", "tendências", "campanhas", "resumo dos grupos", ou responder "posta 1 e 3". Só lê: não inscreve, não muda preço, não posta.
 ---
 
 # Agente SHEIN — semanal

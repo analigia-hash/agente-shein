@@ -1,7 +1,7 @@
 {
   "name": "agente-shein",
   "version": "0.3.0",
-  "description": "Agente da SHEIN Bilhan: todo dia às 9h monta uma mensagem curta com as vendas de ontem, a taxa de entrega no prazo, os pedidos para coletar hoje, as devoluções e os produtos parados há mais de 60 dias. A Ana aprova pelos números: o agente tira de venda, recadastra com capa nova (Higgsfield) e preço de lançamento, e põe o anúncio novo à venda — só o que ela aprovou. Também sugere kits. Os números vêm do motor no Supabase (shein-motor); a única escrita na loja é feita pela shein-acao, e só em ação aprovada. Toda segunda às 9h30, a análise semanal (Bilhan e depois Bubli): ferramentas de promoção que cabem na margem, tendências da nossa categoria, campanhas ativas e encerradas e resumo dos grupos de SHEIN no WhatsApp Web — só leitura, pelo Chrome logado.",
+  "description": "Agente da SHEIN Bilhan. Diário às 9h: vendas, entregas no prazo, coleta, devoluções e produtos parados há +60 dias; com o ok da Ana, tira de venda, recadastra com capa nova e preço de lançamento e põe à venda. Semanal às segundas 9h30 (Bilhan e Bubli): promoções que cabem na margem, tendências, campanhas e resumo dos grupos de SHEIN no WhatsApp, só leitura.",
   "author": {
     "name": "Bilhan"
   },
